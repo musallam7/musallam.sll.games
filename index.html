@@ -198,7 +198,7 @@ function start(){if(nameProblem())return go('seats');if(problem())return go('set
  if(G==='goat'){const g=ids[rnd(ids.length)];S.rg={g,path:[g],ord:mix(ids),q:ids,k:0,stop:ids.length+rnd(6),sel:null,seen:false,line:rnd(LINES.length),j:rnd(JUDGE.length)}}
  else{let pool=S.cats.flatMap(c=>words(c).map(w=>[c,w])),f=pool.filter(x=>!S.used.includes(x[1]));if(!f.length){const all=new Set(pool.map(x=>x[1]));S.used=S.used.filter(w=>!all.has(w));f=pool}
   const[cat,word]=f[rnd(f.length)];S.used.push(word);S.rl={cat,word,hint:S.hint,liars:mix(ids).slice(0,S.liars===2&&ids.length>5?2:1),q:ids,asks:mix(ids),t:0,acc:[],caught:[],seen:false,opts:mix([word,...mix(words(cat).filter(w=>w!==word)).slice(0,5)])}}
- go('hold')}
+ hit('start-'+G,'بدأوا جولة: '+document.title,true);go('hold')}
 function finish(pick){const r=S.rl;r.pick=pick;r.right=pick===r.word;for(const p of S.players){const l=r.liars.includes(p.id),c=r.caught.includes(p.id);p.pts+=l?(c?(r.right?1:0):2):(r.caught.length===r.liars.length&&!r.right?1:0)}beep(...(r.right||!r.caught.length?[400,300,200]:[440,550,660,880]));go('truth')}
 function swapped(){const r=S.rg,a=r.ord[r.k%r.ord.length],b=r.sel;if(r.g===a)r.g=b;else if(r.g===b)r.g=a;if(r.path[r.path.length-1]!==r.g)r.path.push(r.g);r.k++;r.sel=null;r.line=rnd(LINES.length);if(r.k>=r.stop){P(r.g).goats++;bleat();go('maa')}else{r.q=[a,b];go('hold')}}
 const reset=()=>{S.at={goat:'seats',liar:'seats'};S.rg=S.rl=null};
@@ -229,7 +229,11 @@ app.addEventListener('keydown',e=>{if(e.target.id==='hold'&&/^( |Enter)$/.test(e
 app.addEventListener('focusin',e=>{if(e.target.dataset.n)e.target.select()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.n){e.preventDefault();const a=[...app.querySelectorAll('[data-n]')],x=a[a.indexOf(e.target)+1];x?x.focus():e.target.blur()}});
 addEventListener('keyup',()=>show(0));setInterval(tick,300);
-function route(f){const h=location.hash.slice(1);G=h==='goat'||h==='liar'?h:h==='packages'?'ads':'hub';ed=null;document.title={goat:'وين التيس؟',liar:'الفنجان الفاضي'}[G]||'ألعاب مُسَلْمْ';draw(f)}
+// anonymous visit counter (GoatCounter), only on the public site; player names and words are never sent
+const gq=[],hit=(path,title,event)=>{if(location.hostname!=='musallam7.github.io')return;const v={path,title,event,no_session:!!event};try{window.goatcounter?.count?goatcounter.count(v):gq.push(v)}catch{}};
+if(location.hostname==='musallam7.github.io'){window.goatcounter={no_onload:true,no_events:true};const c=document.createElement('script');c.async=true;c.dataset.goatcounter='https://musallam.goatcounter.com/count';c.src='https://gc.zgo.at/count.js';c.onload=()=>gq.splice(0).forEach(v=>hit(v.path,v.title,v.event));document.head.append(c)}
+app.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://www."]');if(a){const n=a.href.includes('tiktok')?'tiktok':'instagram';hit('click-'+n,'ضغط على حساب '+n,true)}});
+function route(f){const h=location.hash.slice(1);G=h==='goat'||h==='liar'?h:h==='packages'?'ads':'hub';ed=null;document.title={goat:'وين التيس؟',liar:'الفنجان الفاضي'}[G]||'ألعاب مُسَلْمْ';hit({goat:'/goat',liar:'/liar',ads:'/packages'}[G]||'/',G==='ads'?'باقات الإعلانات':G==='hub'?'الصفحة الرئيسية':document.title);draw(f)}
 const old=store(KEY);if(old?.players&&old.at)S={...S,...old};
 else{const g=store('wen-altais-1'),l=store('min-alkathab-1'),o=g||l;if(o?.players){S.players=o.players.map(p=>({id:p.id,look:p.look,name:p.name,goats:g?p.pts:0,pts:g?0:p.pts}));S.id=o.id}if(l)for(const k of['cats','mine','mins','hint','used'])if(l[k]!=null)S[k]=l[k]}
 addEventListener('hashchange',()=>route(1));route();
